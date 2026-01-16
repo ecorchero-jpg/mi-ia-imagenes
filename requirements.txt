@@ -1,0 +1,42 @@
+import streamlit as st
+from diffusers import StableDiffusionPipeline
+import torch
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="ImagIA", page_icon="🎨")
+st.title("🎨 ImagIA")
+st.write("Escribe lo que quieras y la IA creará una imagen")
+
+# Google AdSense (pon tu ID real)
+adsense_code = """
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-XXXXXXXXXXXXXX"
+     data-ad-slot="YYYYYYYYYY"
+     data-ad-format="auto"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+"""
+components.html(adsense_code, height=100)
+
+@st.cache_resource
+def cargar_modelo():
+    pipe = StableDiffusionPipeline.from_pretrained(
+        "runwayml/stable-diffusion-v1-5",
+        torch_dtype=torch.float16
+    )
+    return pipe.to("cuda")
+
+pipe = cargar_modelo()
+
+prompt = st.text_input("Describe la imagen:")
+
+if st.button("Crear imagen"):
+    if prompt.strip() == "":
+        st.warning("Escribe algo primero")
+    else:
+        with st.spinner("Creando imagen..."):
+            image = pipe(prompt).images[0]
+            st.image(image, caption="Imagen creada por ImagIA")
